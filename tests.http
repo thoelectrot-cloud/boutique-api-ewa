@@ -1,0 +1,114 @@
+@url = http://localhost:3000
+
+# Lancer les requêtes dans l'ordre : les ids viennent des créations précédentes.
+
+### Créer une catégorie (201)
+# @name categorie
+POST {{url}}/categories
+Content-Type: application/json
+
+{ "nom": "Bagages {{$timestamp}}" }
+
+### Catégorie invalide (400)
+POST {{url}}/categories
+Content-Type: application/json
+
+{ "nom": "" }
+
+### Catégorie inconnue (404)
+GET {{url}}/categories/999999
+
+### Créer un produit (201)
+# @name produit
+POST {{url}}/produits
+Content-Type: application/json
+
+{ "nom": "Sac à dos", "prix": 49.9, "stock": 10, "categorieId": {{categorie.response.body.id}} }
+
+### Produit invalide : prix négatif (400)
+POST {{url}}/produits
+Content-Type: application/json
+
+{ "nom": "Sac", "prix": -5, "categorieId": 1 }
+
+### Produit inconnu (404)
+GET {{url}}/produits/999999
+
+### Produits triés par prix (200)
+GET {{url}}/produits?tri=prix&ordre=desc&page=1&limite=5
+
+### Créer un client (201)
+# @name client
+POST {{url}}/clients
+Content-Type: application/json
+
+{ "nom": "Sara", "email": "sara{{$timestamp}}@example.com" }
+
+### Client invalide : mauvais email (400)
+POST {{url}}/clients
+Content-Type: application/json
+
+{ "nom": "Sara", "email": "pas-un-email" }
+
+### Client inconnu (404)
+GET {{url}}/clients/999999
+
+### Créer une commande (201)
+# @name commande
+POST {{url}}/commandes
+Content-Type: application/json
+
+{ "clientId": {{client.response.body.id}} }
+
+### Commande invalide : statut inconnu (400)
+POST {{url}}/commandes
+Content-Type: application/json
+
+{ "clientId": 1, "statut": "perdue" }
+
+### Commande inconnue (404)
+GET {{url}}/commandes/999999
+
+### Ajouter un produit à la commande (201)
+# @name ligne
+POST {{url}}/lignes-commande
+Content-Type: application/json
+
+{ "commandeId": {{commande.response.body.id}}, "produitId": {{produit.response.body.id}}, "quantite": 2 }
+
+### Ligne invalide : quantité 0 (400)
+POST {{url}}/lignes-commande
+Content-Type: application/json
+
+{ "commandeId": 1, "produitId": 1, "quantite": 0 }
+
+### Ligne inconnue (404)
+GET {{url}}/lignes-commande/999999
+
+### Voir la commande avec son client et ses produits (200)
+GET {{url}}/commandes/{{commande.response.body.id}}
+
+### Modifier le statut de la commande (200)
+PATCH {{url}}/commandes/{{commande.response.body.id}}
+Content-Type: application/json
+
+{ "statut": "payee" }
+
+### Créer un avis (201)
+# @name avis
+POST {{url}}/avis
+Content-Type: application/json
+
+{ "note": 5, "commentaire": "Très bon sac", "clientId": {{client.response.body.id}}, "produitId": {{produit.response.body.id}} }
+
+### Avis invalide : note trop grande (400)
+POST {{url}}/avis
+Content-Type: application/json
+
+{ "note": 9, "clientId": 1, "produitId": 1 }
+
+### Avis inconnu (404)
+GET {{url}}/avis/999999
+
+### Supprimer l'avis (200)
+DELETE {{url}}/avis/{{avis.response.body.id}}
